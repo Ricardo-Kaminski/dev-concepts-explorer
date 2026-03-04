@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Concepts Explorer</title>
+  <script src="https://cdn.jsdelivr.net/npm/markdown@0.5.0/lib/markdown.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d3e;
+      --accent: #7c6af7;
+      --accent-hover: #9d8fff;
+      --text: #e2e4f0;
+      --muted: #6b7280;
+      --success: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #1e1b3a;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.7rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--muted);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .suggestion-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .suggestion-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #1e1b3a;
+    }
+
+    .output-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 720px;
+      margin-top: 1.25rem;
+      min-height: 80px;
+      display: none;
+    }
+
+    .output-card.visible {
+      display: block;
+    }
+
+    .output-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 1.2s infinite;
+    }
+
+    .dot.done {
+      animation: none;
+      background: var(--accent);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    #output h1, #output h2, #output h3 {
+      color: var(--accent);
+      margin: 1rem 0 0.4rem;
+      font-size: 1rem;
+    }
+
+    #output p { line-height: 1.7; margin-bottom: 0.6rem; }
+
+    #output code {
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.85em;
+      color: #a5f3c0;
+    }
+
+    #output pre {
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+
+    #output pre code {
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    #output ul, #output ol {
+      padding-left: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    #output li { line-height: 1.7; }
+
+    #output strong { color: var(--accent-hover); }
+
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
+      padding: 0.5rem 0;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Dev Concepts Explorer</h1>
+    <p>Digite um conceito ou tecnologia e explore com IA rodando no seu browser</p>
+    <span class="badge">⚡ Chrome AI · Gemini Nano · 100% local</span>
+  </header>
+
+  <div class="card">
+    <div class="input-row">
+      <input
+        type="text"
+        id="query"
+        placeholder="Ex: closures em JavaScript, Docker, GraphQL..."
+        autofocus
+      />
+      <button id="btn" onclick="explore()">Explorar</button>
+    </div>
+
+    <div class="suggestions">
+      <span class="suggestion-chip" onclick="fill('Promises e async/await')">Promises e async/await</span>
+      <span class="suggestion-chip" onclick="fill('Docker containers')">Docker containers</span>
+      <span class="suggestion-chip" onclick="fill('REST vs GraphQL')">REST vs GraphQL</span>
+      <span class="suggestion-chip" onclick="fill('WebSockets')">WebSockets</span>
+      <span class="suggestion-chip" onclick="fill('TensorFlow.js')">TensorFlow.js</span>
+      <span class="suggestion-chip" onclick="fill('RAG com LLMs')">RAG com LLMs</span>
+      <span class="suggestion-chip" onclick="fill('CSS Grid')">CSS Grid</span>
+      <span class="suggestion-chip" onclick="fill('Big O notation')">Big O notation</span>
+    </div>
+  </div>
+
+  <div class="output-card" id="output-card">
+    <div class="output-label">
+      <span class="dot" id="dot"></span>
+      <span id="output-label-text">Gerando explicação...</span>
+    </div>
+    <div id="output"></div>
+  </div>
+
+  <footer>
+    Baseado no <a href="https://github.com/unipds" target="_blank">exemplo UNIPDS webai01</a> ·
+    Adaptado por <strong>Ricardo Kaminski</strong> · usa Chrome <code>LanguageModel</code> API
+  </footer>
+
+  <script>
+    const queryInput = document.getElementById('query');
+    const btn = document.getElementById('btn');
+    const outputCard = document.getElementById('output-card');
+    const outputEl = document.getElementById('output');
+    const dot = document.getElementById('dot');
+    const labelText = document.getElementById('output-label-text');
+
+    queryInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') explore();
+    });
+
+    function fill(text) {
+      queryInput.value = text;
+      queryInput.focus();
+    }
+
+    async function explore() {
+      const concept = queryInput.value.trim();
+      if (!concept) return;
+
+      btn.disabled = true;
+      outputCard.classList.add('visible');
+      outputEl.innerHTML = '';
+      dot.classList.remove('done');
+      labelText.textContent = 'Gerando explicação...';
+
+      try {
+        const params = await LanguageModel.params();
+        const session = await LanguageModel.create({
+          expectedInputLanguages: ['pt', 'en'],
+          temperature: params.defaultTemperature,
+          topK: params.defaultTopK,
+          initialPrompts: [
+            {
+              role: 'system',
+              content: `Você é um mentor técnico especializado em programação e tecnologia.
+Quando o usuário perguntar sobre um conceito, responda sempre neste formato Markdown:
+
+## O que é
+Uma explicação clara em 2-3 frases, sem jargões desnecessários.
+
+## Exemplo prático
+Um trecho de código ou analogia do mundo real que ilustre o conceito.
+
+## Por que importa
+Em que situações esse conceito faz diferença no dia a dia do desenvolvedor.
+
+## O que estudar a seguir
+3 tópicos relacionados que complementam o aprendizado, em forma de lista.
+
+Seja didático, preciso e objetivo. Use Markdown com formatação adequada.`
+            }
+          ]
+        });
+
+        const stream = await session.promptStreaming([
+          {
+            role: 'user',
+            content: `Explique o conceito: **${concept}**`
+          }
+        ]);
+
+        let fullText = '';
+        for await (const token of stream) {
+          fullText += token;
+          outputEl.innerHTML = markdown.toHTML(fullText);
+        }
+
+        dot.classList.add('done');
+        labelText.textContent = concept;
+
+      } catch (err) {
+        outputEl.innerHTML = `<p class="error">❌ Erro: ${err.message}<br><br>
+          Certifique-se de estar usando <strong>Chrome 127+</strong> com a flag
+          <code>chrome://flags/#prompt-api-for-gemini-nano</code> habilitada.</p>`;
+        dot.classList.add('done');
+        dot.style.background = '#f87171';
+        labelText.textContent = 'Erro';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
